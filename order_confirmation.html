@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}BookStore - Order Confirmation{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="order-confirmation">
+        <div class="confirmation-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>Order Confirmed!</h2>
+        <p>Thank you for your purchase. Your order has been placed successfully.</p>
+        <p>Order ID: #{{ order.id }}</p>
+        <p>Payment Method: {{ order.payment_method }}</p>
+        <p>Status: {{ order.status }}</p>
+        
+        <div class="order-items">
+            <h3>Order Items</h3>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_items %}
+                    <tr>
+                        <td>
+                            <div class="cart-item">
+                                <div class="cart-item-info">
+                                    <h4>{{ item.title }}</h4>
+                                    <p>{{ item.author }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${{ item.price }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>$45.97</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>$5.99</span>
+            </div>
+            <div class="summary-row">
+                <span>Tax</span>
+                <span>$4.16</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>$56.12</span>
+            </div>
+        </div>
+        
+        <a href="{{ url_for('index') }}" class="btn">Continue Shopping</a>
+        <a href="{{ url_for('profile') }}" class="btn">View My Orders</a>
+    </div>
+</div>
+{% endblock %}

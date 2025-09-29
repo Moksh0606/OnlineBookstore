@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}BookStore - Browse Books{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="filter-section">
+        <h3>Filter Books</h3>
+        <form id="filter-form">
+            <div class="filter-options">
+                <div class="form-group">
+                    <label for="genre-filter">Genre</label>
+                    <select id="genre-filter">
+                        <option value="">All Genres</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Mystery">Mystery</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Science Fiction">Science Fiction</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Horror">Horror</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="author-filter">Author</label>
+                    <input type="text" id="author-filter" placeholder="Search by author">
+                </div>
+                <div class="form-group">
+                    <label for="min-price">Min Price</label>
+                    <input type="number" id="min-price" placeholder="$0" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="max-price">Max Price</label>
+                    <input type="number" id="max-price" placeholder="$100" min="0" step="0.01">
+                </div>
+            </div>
+            <button type="submit" class="btn">Apply Filters</button>
+        </form>
+    </div>
+
+    <div class="books-grid">
+        {% for book in books %}
+        <div class="book-card">
+            <div class="book-img">
+                <img src="https://via.placeholder.com/200x300" alt="{{ book.title }}">
+            </div>
+            <div class="book-info">
+                <h3>{{ book.title }}</h3>
+                <p class="author">{{ book.author }}</p>
+                <p class="price">${{ book.price }}</p>
+                <div class="rating">
+                    {% for i in range(1, 6) %}
+                        {% if i <= book.rating %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="book-actions">
+                    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn">View Details</a>
+                    <button class="preview-btn" data-book-id="{{ book.id }}">Preview</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

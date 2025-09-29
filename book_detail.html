@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}BookStore - {{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="book-detail">
+        <div class="book-detail-img">
+            <img src="https://via.placeholder.com/300x450" alt="{{ book.title }}">
+        </div>
+        <div class="book-detail-info">
+            <h1>{{ book.title }}</h1>
+            <p class="author">by {{ book.author }}</p>
+            <div class="rating">
+                {% for i in range(1, 6) %}
+                    {% if i <= book.rating %}
+                        <i class="fas fa-star"></i>
+                    {% else %}
+                        <i class="far fa-star"></i>
+                    {% endif %}
+                {% endfor %}
+                <span>({{ book.rating }}/5)</span>
+            </div>
+            <p class="price">${{ book.price }}</p>
+            <div class="book-formats">
+                <h3>Available Formats:</h3>
+                <div class="format-options">
+                    <label>
+                        <input type="radio" name="format" value="paperback" checked> Paperback
+                    </label>
+                    <label>
+                        <input type="radio" name="format" value="hardcover"> Hardcover
+                    </label>
+                    <label>
+                        <input type="radio" name="format" value="ebook"> E-Book
+                    </label>
+                    <label>
+                        <input type="radio" name="format" value="audiobook"> Audiobook
+                    </label>
+                </div>
+            </div>
+            <div class="book-actions">
+                <form action="{{ url_for('add_to_cart', book_id=book.id) }}" method="post" class="add-to-cart-form">
+                    <button type="submit" class="btn btn-accent">Add to Cart</button>
+                </form>
+                <button class="btn preview-btn" data-book-id="{{ book.id }}">Preview</button>
+                <button class="btn wishlist-btn" data-book-id="{{ book.id }}">
+                    {% if in_wishlist %}
+                        <i class="fas fa-heart"></i> Remove from Wishlist
+                    {% else %}
+                        <i class="far fa-heart"></i> Add to Wishlist
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="book-tabs">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="description">Description</button>
+            <button class="tab-btn" data-tab="details">Details</button>
+            <button class="tab-btn" data-tab="reviews">Reviews</button>
+        </div>
+        
+        <div class="tab-content active" id="description">
+            <p>{{ book.description }}</p>
+        </div>
+        
+        <div class="tab-content" id="details">
+            <table class="book-details-table">
+                <tr>
+                    <td>Publisher</td>
+                    <td>Publisher Name</td>
+                </tr>
+                <tr>
+                    <td>Publication Date</td>
+                    <td>January 1, 2023</td>
+                </tr>
+                <tr>
+                    <td>Language</td>
+                    <td>English</td>
+                </tr>
+                <tr>
+                    <td>Pages</td>
+                    <td>350</td>
+                </tr>
+                <tr>
+                    <td>ISBN</td>
+                    <td>123-4567890123</td>
+                </tr>
+                <tr>
+                    <td>Dimensions</td>
+                    <td>5.5 x 0.8 x 8.5 inches</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="reviews">
+            {% if 'username' in session %}
+                <div class="review-form">
+                    <h3>Write a Review</h3>
+                    <form action="{{ url_for('add_review', book_id=book.id) }}" method="POST">
+                        <div class="form-group">
+                            <label>Rating</label>
+                            <div class="rating-input">
+                                <input type="radio" name="rating" value="1" id="star1" required>
+                                <label for="star1"><i class="far fa-star"></i></label>
+                                <input type="radio" name="rating" value="2" id="star2">
+                                <label for="star2"><i class="far fa-star"></i></label>
+                                <input type="radio" name="rating" value="3" id="star3">
+                                <label for="star3"><i class="far fa-star"></i></label>
+                                <input type="radio" name="rating" value="4" id="star4">
+                                <label for="star4"><i class="far fa-star"></i></label>
+                                <input type="radio" name="rating" value="5" id="star5">
+                                <label for="star5"><i class="far fa-star"></i></label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="review-comment">Your Review</label>
+                            <textarea id="review-comment" name="comment" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Submit Review</button>
+                    </form>
+                </div>
+            {% else %}
+                <p>Please <a href="{{ url_for('login') }}">login</a> to write a review.</p>
+            {% endif %}
+            
+            <div class="reviews-list">
+                <h3>Customer Reviews</h3>
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="review">
+                            <div class="review-header">
+                                <span class="reviewer-name">{{ review.username }}</span>
+                                <div class="rating">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= review.rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="review-text">{{ review.comment }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No reviews yet. Be the first to review this book!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

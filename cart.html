@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}BookStore - Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Your Shopping Cart</h1>
+    
+    {% if cart_items %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>
+                        <div class="cart-item">
+                            <img src="https://via.placeholder.com/80x120" alt="{{ item.title }}" class="cart-item-img">
+                            <div class="cart-item-info">
+                                <h4>{{ item.title }}</h4>
+                                <p>{{ item.author }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${{ item.price }}</td>
+                    <td>
+                        <form action="{{ url_for('update_cart', cart_id=item.id) }}" method="post" class="quantity-form">
+                            <div class="quantity-control">
+                                <button type="button" class="quantity-btn decrease">-</button>
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="quantity-input">
+                                <button type="button" class="quantity-btn increase">+</button>
+                            </div>
+                        </form>
+                    </td>
+                    <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                    <td>
+                        <a href="{{ url_for('remove_from_cart', cart_id=item.id) }}" class="remove-btn"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="subtotal">$45.97</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span id="shipping">$5.99</span>
+            </div>
+            <div class="summary-row">
+                <span>Tax</span>
+                <span id="tax">$4.16</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="total">$56.12</span>
+            </div>
+            <a href="{{ url_for('checkout') }}" class="btn btn-accent">Proceed to Checkout</a>
+            <a href="{{ url_for('books') }}" class="btn">Continue Shopping</a>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h2>Your cart is empty</h2>
+            <p>Add some books to your cart to continue shopping.</p>
+            <a href="{{ url_for('books') }}" class="btn">Browse Books</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
